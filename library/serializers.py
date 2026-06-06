@@ -26,21 +26,21 @@ class BorrowingSerializer(serializers.ModelSerializer):
     book_title = serializers.CharField(source='book.title', read_only=True)
     reader_name = serializers.CharField(source='reader.username', read_only=True)
     days_borrowed = serializers.SerializerMethodField()
+    
+    reader = serializers.HiddenField(default=serializers.CurrentUserDefault())
 
     class Meta:
         model = Borrowing
-        fields = ['id', 'book_title', 'reader_name', 'borrowed_date', 
+        fields = ['id', 'book', 'reader', 'book_title', 'reader_name', 'borrowed_date', 
                   'return_date', 'is_returned', 'days_borrowed']
+        read_only_fields = ['reader', 'is_returned', 'days_borrowed']
 
     def get_days_borrowed(self, obj):
         from datetime import date
-        if obj.is_returned and obj.return_date:
-            delta = obj.return_date - obj.borrowed_date
-        else:
-            delta = date.today() - obj.borrowed_date
+        end_date = obj.return_date if obj.is_returned and obj.return_date else date.today()
+        delta = end_date - obj.borrowed_date
         return delta.days
 
-# Бонусне завдання
 class BookDetailSerializer(BookSerializer):
     author = AuthorSerializer(read_only=True)
     total_borrowings = serializers.SerializerMethodField()

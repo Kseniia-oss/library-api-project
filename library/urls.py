@@ -12,4 +12,6 @@ urlpatterns = [
     path('books/<int:pk>/', views.BookDetailAPIView.as_view(), name='book_detail'),
     
     path('borrowings/', views.BorrowingListCreateAPIView.as_view(), name='borrowing_list_create'),
+
+    path('borrowings/<int:pk>/', views.BorrowingDetailAPIView.as_view(), name='borrowing_detail'),
 ]
